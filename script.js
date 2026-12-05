@@ -1,7 +1,6 @@
-
 /* =========================================
    DEXO WEB SOLUTIONS
-   Main JavaScript
+   Enhanced Main JavaScript
 ========================================= */
 
 // MOBILE NAVIGATION
@@ -9,81 +8,106 @@
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
-menuToggle.addEventListener("click", () => {
-    const isOpen = navLinks.classList.toggle("active");
+if (menuToggle && navLinks) {
+    menuToggle.addEventListener("click", () => {
+        const isOpen = navLinks.classList.toggle("active");
 
-    menuToggle.setAttribute("aria-expanded", isOpen);
-    menuToggle.classList.toggle("open", isOpen);
-});
-
-// CLOSE MENU WHEN A LINK IS CLICKED
-
-document.querySelectorAll(".nav-links a").forEach(link => {
-    link.addEventListener("click", () => {
-        navLinks.classList.remove("active");
-        menuToggle.classList.remove("open");
-        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.classList.toggle("open", isOpen);
     });
-});
+
+    document.querySelectorAll(".nav-links a").forEach(link => {
+        link.addEventListener("click", () => {
+            navLinks.classList.remove("active");
+            menuToggle.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    // Close the mobile menu with Escape.
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            navLinks.classList.remove("active");
+            menuToggle.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
+    });
+}
 
 
 // HEADER SCROLL EFFECT
 
 const header = document.getElementById("header");
 
-window.addEventListener("scroll", () => {
-    if (window.scrollY > 50) {
-        header.classList.add("scrolled");
-    } else {
-        header.classList.remove("scrolled");
+function updateHeader() {
+    if (header) {
+        header.classList.toggle("scrolled", window.scrollY > 50);
     }
+}
+
+updateHeader();
+
+window.addEventListener("scroll", updateHeader, {
+    passive: true
 });
 
 
 // AUTOMATIC FOOTER YEAR
 
-document.getElementById("year").textContent =
-    new Date().getFullYear();
+const yearElement = document.getElementById("year");
+
+if (yearElement) {
+    yearElement.textContent = new Date().getFullYear();
+}
 
 
-// CONTACT FORM
+// CONTACT FORM — PREPARE A WHATSAPP MESSAGE
 
 const contactForm = document.getElementById("contactForm");
 
-contactForm.addEventListener("submit", function(event) {
+if (contactForm) {
+    contactForm.addEventListener("submit", event => {
 
-    event.preventDefault();
+        event.preventDefault();
 
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const service = document.getElementById("service").value;
-    const message = document.getElementById("message").value.trim();
+        const name =
+            document.getElementById("name")?.value.trim() || "";
 
-    // VALIDATION
+        const email =
+            document.getElementById("email")?.value.trim() || "";
 
-    if (!name || !email || !service || !message) {
-        alert("Please complete all required fields.");
-        return;
-    }
+        const service =
+            document.getElementById("service")?.value || "";
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const message =
+            document.getElementById("message")?.value.trim() || "";
 
-    if (!emailPattern.test(email)) {
-        alert("Please enter a valid email address.");
-        return;
-    }
 
-    // CREATE WHATSAPP MESSAGE
+        // VALIDATION
 
-    const whatsappMessage =
+        if (!name || !email || !service || !message) {
+            alert("Please complete all required fields.");
+            return;
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            alert("Please enter a valid email address.");
+            return;
+        }
+
+
+        // CREATE WHATSAPP MESSAGE
+
+        const whatsappMessage =
 `Hello DEXO Web Solutions!
 
 I would like to inquire about your services.
 
 Name: ${name}
-
 Email: ${email}
-
 Service Required: ${service}
 
 Project Details:
@@ -93,26 +117,34 @@ I look forward to hearing from you.
 
 Thank you!`;
 
-    // OPEN WHATSAPP
 
-    const whatsappURL =
-        "https://wa.me/94772933601?text=" +
-        encodeURIComponent(whatsappMessage);
+        // OPEN WHATSAPP
 
-    window.open(whatsappURL, "_blank", "noopener,noreferrer");
+        const whatsappURL =
+            "https://wa.me/94772933601?text=" +
+            encodeURIComponent(whatsappMessage);
 
-});
+        window.open(
+            whatsappURL,
+            "_blank",
+            "noopener,noreferrer"
+        );
+
+    });
+}
 
 
 // SMOOTH SCROLLING FOR INTERNAL LINKS
 
 document.querySelectorAll('a[href^="#"]').forEach(link => {
 
-    link.addEventListener("click", function(event) {
+    link.addEventListener("click", event => {
 
-        const targetID = this.getAttribute("href");
+        const targetID = link.getAttribute("href");
 
-        if (targetID === "#") return;
+        if (!targetID || targetID === "#") {
+            return;
+        }
 
         const target = document.querySelector(targetID);
 
@@ -120,7 +152,10 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
             event.preventDefault();
 
             target.scrollIntoView({
-                behavior: "smooth",
+                behavior: window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches ? "auto" : "smooth",
+
                 block: "start"
             });
         }
@@ -130,35 +165,48 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 });
 
 
-// SIMPLE REVEAL ANIMATIONS
+// SCROLL REVEAL ANIMATIONS
 
 const revealElements = document.querySelectorAll(
-    ".service-card, .project-card, .value-item, .intro-grid, .contact-grid"
+    ".service-card, .project-card, .value-item, .intro-grid, .contact-grid, .section-heading, .cta-content"
 );
 
 if ("IntersectionObserver" in window) {
 
-    const observer = new IntersectionObserver((entries, observer) => {
+    const observer = new IntersectionObserver(
+        (entries, currentObserver) => {
 
-        entries.forEach(entry => {
+            entries.forEach(entry => {
 
-            if (entry.isIntersecting) {
+                if (entry.isIntersecting) {
 
-                entry.target.classList.add("visible");
+                    entry.target.classList.add("visible");
 
-                observer.unobserve(entry.target);
+                    currentObserver.unobserve(entry.target);
 
-            }
+                }
 
-        });
+            });
 
-    }, {
-        threshold: 0.12
-    });
+        },
+        {
+            threshold: 0.12,
+            rootMargin: "0px 0px -35px 0px"
+        }
+    );
 
     revealElements.forEach(element => {
+
         element.classList.add("reveal");
+
         observer.observe(element);
+
+    });
+
+} else {
+
+    revealElements.forEach(element => {
+        element.classList.add("visible");
     });
 
 }
